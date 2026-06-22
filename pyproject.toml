@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "harbinger"
-version = "1.0.0"
+version = "1.0.1"
 description = "AI-powered log pre-classifier for Microsoft Sentinel — observe-only profiler"
 readme = "README.md"
 requires-python = ">=3.11"

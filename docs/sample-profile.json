@@ -1,0 +1,315 @@
+{
+  "generated_at": "2026-07-15T09:00:00Z",
+  "window_start": "2026-07-14T09:00:00Z",
+  "window_end": "2026-07-15T09:00:00Z",
+  "duration_seconds": 86400,
+  "total_events": 412857,
+  "total_bytes": 187623408,
+  "total_sources": 9,
+  "pricing": {
+    "currency": "GBP",
+    "as_of": "2026-07-15",
+    "region": "uksouth"
+  },
+  "tier_savings_usd_per_month": 1284.42,
+  "anomalies": {
+    "future_timestamp": 12,
+    "oversized_message": 3
+  },
+  "sources": [
+    {
+      "source": "web-01.example.local",
+      "log_type": "nginx-access",
+      "event_count": 198432,
+      "byte_count": 89712640,
+      "gb_per_day_projection": 0.0897,
+      "severity_distribution": {
+        "informational": 198432
+      },
+      "signal_grade": "noise",
+      "tier_recommendation": "auxiliary",
+      "average_confidence": 0.93,
+      "sample_message": "192.0.2.14 - - [14/Jul/2026:09:00:01 +0000] \"GET /healthz HTTP/1.1\" 200 17 \"-\" \"kube-probe/1.30\"",
+      "estimated_monthly_cost": {
+        "by_tier": {
+          "analytics": 1456.32,
+          "basic": 305.81,
+          "auxiliary": 16.98
+        },
+        "for_recommended_tier": 16.98
+      },
+      "flags": {}
+    },
+    {
+      "source": "dc-01.example.local",
+      "log_type": "windows-security-logon",
+      "event_count": 84561,
+      "byte_count": 53202384,
+      "gb_per_day_projection": 0.0532,
+      "severity_distribution": {
+        "informational": 79842,
+        "warning": 4567,
+        "error": 152
+      },
+      "signal_grade": "high",
+      "tier_recommendation": "analytics",
+      "average_confidence": 0.91,
+      "sample_message": "<14>Jul 14 09:01:00 dc-01 nxlog: {\"EventID\":4624,\"Channel\":\"Security\",\"SourceName\":\"Microsoft-Windows-Security-Auditing\",\"EventData\":{\"TargetUserName\":\"alice\",\"LogonType\":\"3\"}}",
+      "estimated_monthly_cost": {
+        "by_tier": {
+          "analytics": 863.91,
+          "basic": 181.42,
+          "auxiliary": 10.07
+        },
+        "for_recommended_tier": 863.91
+      },
+      "flags": {},
+      "windows": {
+        "top_event_ids": {
+          "4624": 56214,
+          "4625": 4567,
+          "4634": 19872,
+          "4672": 3756,
+          "4720": 152
+        },
+        "channels": {
+          "Security": 84561
+        },
+        "providers": {
+          "Microsoft-Windows-Security-Auditing": 84561
+        }
+      }
+    },
+    {
+      "source": "fw-edge-01.example.local",
+      "log_type": "firewall-deny",
+      "event_count": 56298,
+      "byte_count": 22519200,
+      "gb_per_day_projection": 0.0225,
+      "severity_distribution": {
+        "warning": 56298
+      },
+      "signal_grade": "medium",
+      "tier_recommendation": "basic",
+      "average_confidence": 0.88,
+      "sample_message": "<132>Jul 14 09:00:14 fw-edge-01 fw: id=firewall sn=18B169 time=\"2026-07-14 09:00:14\" fw=198.51.100.1 pri=4 c=8 m=82 msg=\"Connection denied\" n=12498 src=203.0.113.42:54311 dst=10.0.5.12:445 srcMac=00:11:22:33:44:55 dstMac=aa:bb:cc:dd:ee:ff proto=tcp/microsoft-ds",
+      "estimated_monthly_cost": {
+        "by_tier": {
+          "analytics": 365.71,
+          "basic": 76.80,
+          "auxiliary": 4.27
+        },
+        "for_recommended_tier": 76.80
+      },
+      "flags": {}
+    },
+    {
+      "source": "app-batch-03.example.local",
+      "log_type": "ssh-auth",
+      "event_count": 32487,
+      "byte_count": 11695320,
+      "gb_per_day_projection": 0.0117,
+      "severity_distribution": {
+        "informational": 28104,
+        "notice": 4368,
+        "warning": 15
+      },
+      "signal_grade": "high",
+      "tier_recommendation": "analytics",
+      "average_confidence": 0.96,
+      "sample_message": "<86>Jul 14 09:00:02 app-batch-03 sshd[44218]: Accepted publickey for deploy from 198.51.100.7 port 51442 ssh2: ED25519 SHA256:RexZ...",
+      "estimated_monthly_cost": {
+        "by_tier": {
+          "analytics": 189.93,
+          "basic": 39.88,
+          "auxiliary": 2.21
+        },
+        "for_recommended_tier": 189.93
+      },
+      "flags": {}
+    },
+    {
+      "source": "dc-01.example.local",
+      "log_type": "windows-sysmon-process",
+      "event_count": 26041,
+      "byte_count": 8852140,
+      "gb_per_day_projection": 0.0089,
+      "severity_distribution": {
+        "informational": 26041
+      },
+      "signal_grade": "high",
+      "tier_recommendation": "analytics",
+      "average_confidence": 0.94,
+      "sample_message": "<14>Jul 14 09:02:18 dc-01 nxlog: {\"EventID\":1,\"Channel\":\"Microsoft-Windows-Sysmon/Operational\",\"SourceName\":\"Microsoft-Windows-Sysmon\",\"EventData\":{\"Image\":\"C:\\\\Windows\\\\System32\\\\powershell.exe\"}}",
+      "estimated_monthly_cost": {
+        "by_tier": {
+          "analytics": 143.81,
+          "basic": 30.20,
+          "auxiliary": 1.67
+        },
+        "for_recommended_tier": 143.81
+      },
+      "flags": {},
+      "windows": {
+        "top_event_ids": {
+          "1": 18204,
+          "3": 5421,
+          "10": 2103,
+          "11": 313
+        },
+        "channels": {
+          "Microsoft-Windows-Sysmon/Operational": 26041
+        },
+        "providers": {
+          "Microsoft-Windows-Sysmon": 26041
+        }
+      }
+    },
+    {
+      "source": "app-batch-03.example.local",
+      "log_type": "cron",
+      "event_count": 8642,
+      "byte_count": 1382720,
+      "gb_per_day_projection": 0.0014,
+      "severity_distribution": {
+        "informational": 8642
+      },
+      "signal_grade": "noise",
+      "tier_recommendation": "auxiliary",
+      "average_confidence": 0.97,
+      "sample_message": "<78>Jul 14 09:00:01 app-batch-03 CRON[44182]: (root) CMD (cd / && run-parts --report /etc/cron.hourly)",
+      "estimated_monthly_cost": {
+        "by_tier": {
+          "analytics": 22.45,
+          "basic": 4.71,
+          "auxiliary": 0.26
+        },
+        "for_recommended_tier": 0.26
+      },
+      "flags": {}
+    },
+    {
+      "source": "web-02.example.local",
+      "log_type": "kernel-network",
+      "event_count": 4127,
+      "byte_count": 1733934,
+      "gb_per_day_projection": 0.0017,
+      "severity_distribution": {
+        "warning": 4127
+      },
+      "signal_grade": "low",
+      "tier_recommendation": "basic",
+      "average_confidence": 0.71,
+      "sample_message": "<4>Jul 14 09:11:48 web-02 kernel: [22344.118412] netfilter: nf_conntrack: table full, dropping packet",
+      "estimated_monthly_cost": {
+        "by_tier": {
+          "analytics": 28.16,
+          "basic": 5.91,
+          "auxiliary": 0.33
+        },
+        "for_recommended_tier": 5.91
+      },
+      "flags": {}
+    },
+    {
+      "source": "unknown",
+      "log_type": "unknown",
+      "event_count": 1872,
+      "byte_count": 412184,
+      "gb_per_day_projection": 0.0004,
+      "severity_distribution": {
+        "informational": 1857,
+        "debug": 15
+      },
+      "signal_grade": "unknown",
+      "tier_recommendation": "unknown",
+      "average_confidence": 0.42,
+      "sample_message": "<14>1 2026-07-14T09:13:22+00:00 - - - - - vendor-app started run 9f3a",
+      "estimated_monthly_cost": {
+        "by_tier": {
+          "analytics": 6.69,
+          "basic": 1.40,
+          "auxiliary": 0.08
+        },
+        "for_recommended_tier": 6.69
+      },
+      "flags": {
+        "future_timestamp": 12,
+        "missing_priority": 1860
+      }
+    },
+    {
+      "source": "lab-host-09.example.local",
+      "log_type": "ssh-auth",
+      "event_count": 397,
+      "byte_count": 112586,
+      "gb_per_day_projection": 0.0001,
+      "severity_distribution": {
+        "warning": 397
+      },
+      "signal_grade": "high",
+      "tier_recommendation": "analytics",
+      "average_confidence": 0.95,
+      "sample_message": "<86>Jul 14 09:42:11 lab-host-09 sshd[2841]: Failed password for invalid user admin from 203.0.113.99 port 38217 ssh2",
+      "estimated_monthly_cost": {
+        "by_tier": {
+          "analytics": 1.83,
+          "basic": 0.38,
+          "auxiliary": 0.02
+        },
+        "for_recommended_tier": 1.83
+      },
+      "flags": {
+        "oversized_message": 3
+      }
+    }
+  ],
+  "noise_sources": [
+    {
+      "source": "web-01.example.local",
+      "log_type": "nginx-access",
+      "event_count": 198432,
+      "byte_count": 89712640,
+      "gb_per_day_projection": 0.0897,
+      "severity_distribution": {
+        "informational": 198432
+      },
+      "signal_grade": "noise",
+      "tier_recommendation": "auxiliary",
+      "average_confidence": 0.93,
+      "sample_message": "192.0.2.14 - - [14/Jul/2026:09:00:01 +0000] \"GET /healthz HTTP/1.1\" 200 17 \"-\" \"kube-probe/1.30\"",
+      "estimated_monthly_cost": {
+        "by_tier": {
+          "analytics": 1456.32,
+          "basic": 305.81,
+          "auxiliary": 16.98
+        },
+        "for_recommended_tier": 16.98
+      },
+      "flags": {}
+    },
+    {
+      "source": "app-batch-03.example.local",
+      "log_type": "cron",
+      "event_count": 8642,
+      "byte_count": 1382720,
+      "gb_per_day_projection": 0.0014,
+      "severity_distribution": {
+        "informational": 8642
+      },
+      "signal_grade": "noise",
+      "tier_recommendation": "auxiliary",
+      "average_confidence": 0.97,
+      "sample_message": "<78>Jul 14 09:00:01 app-batch-03 CRON[44182]: (root) CMD (cd / && run-parts --report /etc/cron.hourly)",
+      "estimated_monthly_cost": {
+        "by_tier": {
+          "analytics": 22.45,
+          "basic": 4.71,
+          "auxiliary": 0.26
+        },
+        "for_recommended_tier": 0.26
+      },
+      "flags": {}
+    }
+  ]
+}

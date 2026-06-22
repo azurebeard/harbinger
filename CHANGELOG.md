@@ -2,6 +2,34 @@
 
 All notable changes to Harbinger are recorded here. Format is loosely based on [Keep a Changelog](https://keepachangelog.com/) and Harbinger follows [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] — 2026-06-22
+
+Comprehensive documentation remediation. No code changes; same 215 tests pass; same `pip-audit` clean dependency closure; same `profile-v0.4.json` schema.
+
+### Documentation rewrites
+
+- **`README.md`** — reorganised to answer the spec questions (what, why, how, observe-only rationale, install, quick start, example output, requirements, security considerations, limitations, roadmap, documentation index). Added a contents table, badges, and a Mermaid architecture overview.
+- **`docs/architecture.md`** — restructured around the five design principles (observe-only, local-first AI, human approval, no upstream back-pressure, transparency). Added Mermaid component diagram, Mermaid data-flow sequence diagram, explicit trust-boundary diagram, exhaustive failure-modes table, and a non-goals section with rationale for each excluded capability.
+- **`docs/schema.md`** — regenerated from `harbinger/schema/profile.schema.json` and the source code. Now documents the full v0.4 schema (including the Windows sub-struct), all v0.6/v0.7/v0.8 config knobs (rate limiting, multiline join, drop programnames, confidence floor, body truncation, preflight, multi-region pricing, currency conversions, FX cache), every CLI command and flag, and the heartbeat counter set.
+
+### New documents
+
+- **`docs/sample-profile.json`** — complete realistic example covering Linux events, Windows events, anomalies, and noise sources. Validates against `profile-v0.4.json` (verified in CI via the schema round-trip test).
+- **`SECURITY.md`** — security model, threat model (in-scope and out-of-scope), disclosure process via GitHub Security Advisories, dependency policy, reproducible-audit instructions.
+- **`LIMITATIONS.md`** — honest accounting of what Harbinger can and can't do across classification, operations, cost projection, ingest, classifier output, and reporting. Closes the gap between the README's high-level claims and the underlying engineering reality.
+- **`CONTRIBUTING.md`** — development setup, test layout, coding standards, public-schema stability policy, pull-request workflow, release process.
+- **`FAQ.md`** — frequently asked questions across general / architecture / installation / configuration / classifier / cost projection / operational / comparison / project topics.
+- **`docs/BLOG_IDEAS.md`** — ten blog post ideas for promoting Harbinger without crossing into marketing.
+- **`docs/TALK_TRACKS.md`** — five conference session ideas at varying depths.
+
+### Updated documents
+
+No source files changed. Only the docs.
+
+### Why a patch release
+
+This is documentation-only with no behaviour change. Patch release is the correct semver gate. The `harbinger.__version__` bumps to `1.0.1` so users can see at a glance that they're on the docs-complete release.
+
 ## [1.0.0] — 2026-06-22
 
 First public release. Apache 2.0.

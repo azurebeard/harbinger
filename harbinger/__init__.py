@@ -5,4 +5,4 @@ Active tier routing is a different product shape (approval workflows,
 threat model, blast radius on live ingestion) and out of scope here.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
