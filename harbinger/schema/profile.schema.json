@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/azurebeard/harbinger/schemas/profile-v0.4.json",
+  "title": "Harbinger Profile Report",
+  "description": "Schema for profile.json emitted by `harbinger report` (v0.4). v0.4 adds an optional per-source `windows` sub-struct surfacing Windows event semantics (top_event_ids, channels, providers) aggregated from NXLog / Winlogbeat JSON-over-syslog payloads. The field is omitted entirely (or set to null) on (source, log_type) rows that observed no Windows events, so v0.3-aware consumers continue to read the report correctly except that they must accept the new optional property. Stable across the v0.4.x line: fields will not be removed or change meaning. New fields may be added.",
+  "type": "object",
+  "required": [
+    "generated_at",
+    "window_start",
+    "window_end",
+    "duration_seconds",
+    "total_events",
+    "total_bytes",
+    "total_sources",
+    "pricing",
+    "tier_savings_usd_per_month",
+    "anomalies",
+    "sources",
+    "noise_sources"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC ISO-8601 timestamp at which the report was rendered."
+    },
+    "window_start": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Inclusive lower bound of the report period."
+    },
+    "window_end": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Inclusive upper bound of the report period."
+    },
+    "duration_seconds": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "window_end - window_start in seconds. Used as the divisor for GB/day projections."
+    },
+    "total_events": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Sum of event_count across all source rows in the period."
+    },
+    "total_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Sum of byte_count across all source rows in the period (raw line bytes, UTF-8)."
+    },
+    "total_sources": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of distinct (source, log_type) pairs observed in the period."
+    },
+    "pricing": {
+      "type": "object",
+      "required": ["currency", "as_of", "region"],
+      "additionalProperties": false,
+      "description": "Metadata about the pricing rates used to compute per-source cost numbers. v0.2 always emits USD / UK South / a hardcoded as_of date.",
+      "properties": {
+        "currency": { "type": "string", "description": "ISO-4217 currency code. v0.2 always 'USD'." },
+        "as_of": { "type": "string", "format": "date", "description": "Date the hardcoded rates were last verified." },
+        "region": { "type": "string", "description": "Azure region identifier the rates apply to. v0.2 always 'uksouth'." }
+      }
+    },
+    "tier_savings_usd_per_month": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Estimated monthly USD savings if every source were re-tiered to its recommended tier vs an Analytics-everywhere baseline."
+    },
+    "anomalies": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 },
+      "description": "Aggregate parser-side anomaly counts across all sources in the period. Keys are flag names (e.g. 'future_timestamp', 'oversized_message', 'malformed_structured_data', 'missing_priority', 'unknown_format'); values are event counts."
+    },
+    "sources": {
+      "type": "array",
+      "description": "All observed (source, log_type) pairs, sorted by event_count descending.",
+      "items": { "$ref": "#/$defs/SourceReport" }
+    },
+    "noise_sources": {
+      "type": "array",
+      "maxItems": 10,
+      "description": "Top-10 sources where the dominant signal_grade is 'low' or 'noise'.",
+      "items": { "$ref": "#/$defs/SourceReport" }
+    }
+  },
+  "$defs": {
+    "SourceReport": {
+      "type": "object",
+      "required": [
+        "source",
+        "log_type",
+        "event_count",
+        "byte_count",
+        "gb_per_day_projection",
+        "severity_distribution",
+        "signal_grade",
+        "tier_recommendation",
+        "average_confidence",
+        "sample_message",
+        "estimated_monthly_cost"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "Hostname from the parsed event, falling back to the sender IP, then 'unknown'."
+        },
+        "log_type": {
+          "type": "string",
+          "description": "Classifier-assigned kebab-case category (e.g. ssh-auth, cron, firewall-deny). 'unknown' if classification failed.",
+          "maxLength": 64
+        },
+        "event_count": { "type": "integer", "minimum": 0 },
+        "byte_count": { "type": "integer", "minimum": 0 },
+        "gb_per_day_projection": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Azure-billing-style projection: bytes / duration_seconds * 86400 / 10^9. Decimal GB."
+        },
+        "severity_distribution": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "signal_grade": {
+          "type": "string",
+          "enum": ["high", "medium", "low", "noise", "unknown"]
+        },
+        "tier_recommendation": {
+          "type": "string",
+          "enum": ["analytics", "basic", "auxiliary", "unknown"]
+        },
+        "average_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "sample_message": {
+          "type": ["string", "null"],
+          "maxLength": 500
+        },
+        "estimated_monthly_cost": {
+          "type": "object",
+          "required": ["by_tier", "for_recommended_tier"],
+          "additionalProperties": false,
+          "description": "Projected monthly USD cost for this row. Numbers reference the top-level `pricing` block.",
+          "properties": {
+            "by_tier": {
+              "type": "object",
+              "required": ["analytics", "basic", "auxiliary"],
+              "additionalProperties": false,
+              "description": "Projected monthly USD cost on each Sentinel tier.",
+              "properties": {
+                "analytics": { "type": "number", "minimum": 0 },
+                "basic": { "type": "number", "minimum": 0 },
+                "auxiliary": { "type": "number", "minimum": 0 }
+              }
+            },
+            "for_recommended_tier": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Projected monthly USD cost on the row's `tier_recommendation`. Falls back to the Analytics rate if the recommendation is 'unknown'."
+            }
+          }
+        },
+        "flags": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 },
+          "description": "Counts of parser-side anomaly markers attributed to events in this row. Keys are flag names (e.g. 'future_timestamp'); values are event counts."
+        },
+        "windows": {
+          "type": ["object", "null"],
+          "description": "v0.4: Windows event semantics aggregated across events in this (source, log_type) row. Populated when at least one event in the period carried an NXLog or Winlogbeat JSON-over-syslog payload with recognisable Windows event fields (EventID or Channel). Null / omitted when no Windows events were observed.",
+          "additionalProperties": false,
+          "required": ["top_event_ids", "channels", "providers"],
+          "properties": {
+            "top_event_ids": {
+              "type": "object",
+              "description": "Histogram of Windows EventID → count, truncated to the top 20 IDs. Keys are stringified integers (JSON object keys must be strings) — consumers cast back to int as needed.",
+              "additionalProperties": { "type": "integer", "minimum": 0 }
+            },
+            "channels": {
+              "type": "object",
+              "description": "Histogram of Windows event Channel → count (e.g. 'Security', 'Microsoft-Windows-Sysmon/Operational'). All observed channels included.",
+              "additionalProperties": { "type": "integer", "minimum": 0 }
+            },
+            "providers": {
+              "type": "object",
+              "description": "Histogram of Windows event Provider name → count (e.g. 'Microsoft-Windows-Security-Auditing'). All observed providers included.",
+              "additionalProperties": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

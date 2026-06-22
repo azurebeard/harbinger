@@ -1,0 +1,71 @@
+name: Release
+
+# Cuts a GitHub Release when a v* tag is pushed. The release notes are
+# auto-generated from commits since the previous tag; GitHub attaches
+# source tarball + zip automatically. Operators can install Harbinger
+# on a fresh VM with:
+#
+#   wget https://github.com/azurebeard/harbinger/archive/refs/tags/v1.0.0.tar.gz
+#   tar xzf v1.0.0.tar.gz && cd harbinger-1.0.0
+#   ./scripts/install.sh
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Harbinger + pip-audit
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pip-audit
+          python -m pip install -e ".[dev,evtx]"
+
+      - name: Audit dependencies
+        # Closes Recommendation #2 from
+        # security review-comprehensive-security-review-2026-06-19.md. The release
+        # is gated on a clean `pip-audit` against Harbinger's runtime
+        # and dev dependency closure. Any direct or transitive CVE in
+        # a Harbinger dep blocks the release.
+        #
+        # The two ignored vulnerabilities below are pip-audit's OWN
+        # transitive dependencies (msgpack arrives via CacheControl,
+        # pip arrives via pip-api) — neither is a Harbinger dep. When
+        # pip-audit updates and the ignore list drifts, this step
+        # surfaces the change for manual triage.
+        run: |
+          pip-audit \
+            --ignore-vuln GHSA-6v7p-g79w-8964 \
+            --ignore-vuln PYSEC-2026-196
+
+      - name: Run tests
+        # Don't release something that doesn't pass its own test suite.
+        # Catches the case where someone pushes a tag from a branch
+        # that didn't go through the normal commit-time test run.
+        run: python -m pytest -q
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF##*/}"
+          gh release create "$TAG" \
+            --title "Harbinger $TAG" \
+            --notes "See [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/CHANGELOG.md) for the full entry. Source tarball / zip attached by GitHub." \
+            --verify-tag

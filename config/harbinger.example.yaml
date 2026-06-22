@@ -1,0 +1,161 @@
+# Harbinger v0.1 example config.
+#
+# Copy to harbinger.yaml and edit. The listener binds 1514 by default so
+# Harbinger can run as a non-root user. If you need to receive on the
+# canonical syslog port 514 you must run as root or grant CAP_NET_BIND_SERVICE.
+
+listener:
+  # Bind address. Defaults to loopback (sidecar on the same host as rsyslog).
+  # Switch to "0.0.0.0" only when intentionally collecting from remote hosts —
+  # and pair that with firewall rules limiting who can reach this port.
+  bind: "127.0.0.1"
+
+  # Bind port. 1514 is unprivileged; 514 requires root / CAP_NET_BIND_SERVICE.
+  port: 1514
+
+  # Transport: "udp", "tcp", or "both".
+  # rsyslog / syslog-ng both support each — UDP is lower overhead, TCP is reliable.
+  transport: "udp"
+
+  # Maximum simultaneous TCP connections. Connections beyond this are
+  # accepted then closed immediately. (TCP only.)
+  max_tcp_connections: 256
+
+  # Per-source-IP rate cap (events/sec). The point is fairness — stopping
+  # one bad sender from starving others — not throttling typical traffic.
+  # Set rate_limit_per_source to 0 to disable rate limiting entirely.
+  rate_limit_per_source: 1000.0
+  rate_limit_burst: 2000.0
+
+  # Multiline join (v0.3). Lines starting with whitespace are joined into
+  # the previous event from the same source IP — useful for stack traces
+  # and other multi-line messages. The value is the per-event hold-time
+  # before yielding (added latency). 0 disables (default).
+  multiline_join_window_seconds: 0.0
+
+  # v0.6.4: defensive in-process filter. Events whose parsed app_name
+  # (rsyslog $programname equivalent) appears here are silently dropped
+  # at the listener. Primary defense against the Harbinger -> Ollama
+  # feedback loop is the rsyslog-level filter (setup-syslog-server.sh);
+  # this is the belt-and-braces fallback when Harbinger sits behind a
+  # collector that doesn't filter. Empty by default. Uncomment for
+  # co-resident Harbinger+Ollama deployments:
+  # drop_programnames:
+  #   - "ollama"
+  #   - "harbinger"
+  drop_programnames: []
+
+classifier:
+  # Local Ollama HTTP endpoint. Loopback (localhost) is the only safe
+  # plaintext-HTTP target — every classified syslog line is sent to this
+  # endpoint, so a remote http:// destination puts log content on the
+  # wire unencrypted. For a non-loopback endpoint use HTTPS or pin it
+  # behind a localhost SSH tunnel.
+  endpoint: "http://localhost:11434"
+
+  # Default model. phi4-mini is small and CPU-friendly. llama3.2:3b is a
+  # heavier alternative — both should be benchmarked on your fixtures.
+  model: "phi4-mini"
+
+  # Per-event timeout. Failures fall through to signal_grade="unknown" so
+  # the pipeline never blocks on a slow or unavailable model. v0.6.1
+  # raised this from 10s to 30s — phi4-mini on a 2 vCPU VM can take
+  # 8-25s on the first cold-start event; subsequent calls usually finish
+  # in 1-5s. The long timeout only matters at warmup.
+  timeout_seconds: 30.0
+
+  # In-memory LRU cache size. Repeat near-duplicate events skip the model.
+  cache_size: 4096
+
+  # v0.7.0: results from the model with confidence below this floor are
+  # downgraded to the "unknown" tier/grade. Catches confidently-wrong
+  # hallucinations on patterns the few-shot examples don't cover. The
+  # original model confidence is preserved on the downgraded result so
+  # average_confidence in the report still shows what the model said.
+  # 0.0 disables (preserves v0.6.x behaviour). Recommended 0.5–0.7.
+  confidence_floor: 0.6
+
+  # v0.7.0: event bodies longer than this are truncated before being
+  # sent to the model. Real syslog rarely needs >1024 chars to classify,
+  # and small CPU models pay a roughly linear cost in input length.
+  # Truncation applies only to the prompt input; the original event is
+  # preserved unchanged in the accumulator. 0 disables truncation.
+  max_body_chars: 1024
+
+  # v0.7.0: when true, `harbinger run` performs one synthetic
+  # classification before opening the listener so the first real event
+  # sees warm-model latency (~3-5s) instead of cold-start (8-25s on
+  # small CPU VMs). Preflight failure is logged but not fatal — the
+  # pipeline proceeds and absorbs the warm-up on the first real event.
+  preflight: true
+
+accumulator:
+  # SQLite path for window rollups. Use ":memory:" for ephemeral captures
+  # (no retention then applies).
+  database: "data/harbinger.sqlite"
+
+  # Rollup window size in seconds. Default 300 (5 minutes).
+  window_seconds: 300
+
+  # Retention cap: percentage of TOTAL disk size, clamped to the floor and
+  # ceiling below. When the DB exceeds the cap we evict the oldest 10% of
+  # windows and VACUUM. The check runs every retention_check_interval inserts.
+  max_disk_percent: 2.0
+  min_size_bytes: 104857600    # 100 MB floor
+  max_size_bytes: 5368709120   # 5 GB ceiling
+  retention_check_interval: 1000
+
+pricing:
+  # v0.5: live Azure Retail Prices API with local cache. The first
+  # `harbinger report` call after a clean install fetches rates from the
+  # public API and caches them at the path below. Subsequent reports
+  # within `ttl_seconds` reuse the cache without further network calls.
+  # Run `harbinger refresh-pricing` to force a refetch on demand.
+  #
+  # v0.6: cache_path is suffixed with the region at runtime — e.g.
+  # "data/pricing-cache.json" with region "uksouth" reads/writes
+  # "data/pricing-cache.uksouth.json". This means multiple regions
+  # get parallel caches that don't fight over the same file.
+  cache_path: "data/pricing-cache.json"
+  ttl_seconds: 604800        # 7 days
+  # Skip the network entirely. Equivalent to HARBINGER_PRICING_OFFLINE=1.
+  # Useful for air-gapped systems and CI.
+  offline: false
+
+  # v0.6: ARM region name for the Retail Prices API filter. Examples:
+  # "uksouth", "eastus", "eastus2", "westeurope", "australiaeast".
+  region: "uksouth"
+
+  # v0.6: currency the report renders in. The Retail Prices API returns
+  # USD; conversions below are applied at render time. The factor is the
+  # multiplier from USD to the target — e.g. 1 USD = 0.79 GBP.
+  #
+  # Operator entries here ALWAYS WIN. The v0.8.0 FX cache (below) is a
+  # fallback for currencies you HAVEN'T explicitly pinned. Use this map
+  # when you need a fixed rate for audit / compliance / quarter-end.
+  currency: "USD"
+  currency_conversions:
+    USD: 1.0
+    # Uncomment and adjust to render in a different currency:
+    # GBP: 0.79
+    # EUR: 0.92
+
+  # v0.8.0: optional FX cache. Run `harbinger refresh-fx` (default
+  # Frankfurter / ECB) to populate. Operators who want hands-off FX
+  # leave currency_conversions empty and rely on the cache; operators
+  # who want fixed rates pin them in currency_conversions and ignore
+  # this section entirely. Both can coexist — operator entries take
+  # precedence.
+  fx_cache_path: "data/fx-cache.json"
+  fx_ttl_seconds: 86400          # 1 day — FX moves daily
+  fx_offline: false              # skip network on `report` (refresh-fx ignores this)
+  fx_base: "USD"
+  # Configurable so air-gapped operators can mirror Frankfurter internally
+  # or swap in a compatible provider (same /latest?from=BASE response shape).
+  fx_api_url: "https://api.frankfurter.app/latest"
+
+# --- Reserved sections (not yet wired up in v0.1) ---
+#
+# reporter:
+#   output_dir: "./reports"
+#   formats: ["json", "markdown"]

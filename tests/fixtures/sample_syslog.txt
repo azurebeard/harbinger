@@ -1,0 +1,8 @@
+<165>1 2003-10-11T22:14:15.003Z mymachine.example.com evntslog - ID47 [exampleSDID@32473 iut="3" eventSource="Application" eventID="1011"] BOMAn application event log entry...
+<34>1 2026-05-06T10:11:12Z host01 sshd 1234 - - Failed password for root from 203.0.113.1 port 22 ssh2
+<34>Oct 11 22:14:15 mymachine su: 'su root' failed for lonvick on /dev/pts/8
+<13>Mar  6 09:30:00 host01 cron[2233]: (root) CMD (run-parts /etc/cron.hourly)
+<86>Mar  6 09:30:01 host01 sudo: ben : TTY=pts/0 ; PWD=/home/ben ; USER=root ; COMMAND=/usr/bin/apt update
+<38>Mar  6 09:30:05 host01 sshd[4455]: Accepted publickey for ben from 192.0.2.10 port 51234 ssh2: ED25519 SHA256:abc...
+<6>Mar  6 09:30:10 host01 kernel: TCP: request_sock_TCP: Possible SYN flooding on port 80. Sending cookies.
+<14>Mar  6 09:30:12 fw01 iptables: IN=eth0 OUT= MAC=... SRC=198.51.100.10 DST=10.0.0.5 PROTO=TCP SPT=44321 DPT=22 SYN

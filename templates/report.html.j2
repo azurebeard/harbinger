@@ -1,0 +1,48 @@
+{# Profile report — HTML template (productised path). Reuses the same data shape as the Markdown template. #}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Harbinger Profile Report — {{ generated_at }}</title>
+<style>
+  body { font-family: -apple-system, system-ui, Segoe UI, sans-serif; max-width: 1100px; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
+  h1, h2, h3 { color: #0b3d91; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  th, td { padding: 0.4rem 0.6rem; border-bottom: 1px solid #ddd; text-align: left; }
+  th { background: #f3f5f9; }
+  .signal-high { color: #b00020; font-weight: 600; }
+  .signal-noise { color: #888; }
+</style>
+</head>
+<body>
+<h1>Harbinger Profile Report</h1>
+<p><strong>Generated:</strong> {{ generated_at }}<br>
+<strong>Window:</strong> {{ window_start }} → {{ window_end }}<br>
+<strong>Sources observed:</strong> {{ sources | length }}</p>
+
+<h2>Volume summary</h2>
+<table>
+  <thead><tr><th>Source</th><th>Log type</th><th>Events</th><th>Bytes</th><th>Severity mix</th><th>Signal</th><th>Tier</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>
+      <td>{{ row.source }}</td><td>{{ row.log_type }}</td><td>{{ row.events }}</td>
+      <td>{{ row.bytes }}</td><td>{{ row.severity_mix }}</td>
+      <td class="signal-{{ row.signal }}">{{ row.signal }}</td>
+      <td>{{ row.tier }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Tier recommendations</h2>
+{% for tier, items in by_tier.items() %}
+  <h3>{{ tier | title }}</h3>
+  <ul>
+  {% for item in items %}
+    <li><strong>{{ item.source }} / {{ item.log_type }}</strong> — {{ item.events }} events, confidence {{ item.confidence }}</li>
+  {% endfor %}
+  </ul>
+{% endfor %}
+</body>
+</html>
