@@ -1,0 +1,54 @@
+{# v0.2 profile report — Markdown #}
+# Harbinger Profile Report
+
+**Generated:** {{ report.generated_at }}
+**Period:** {{ report.window_start }} → {{ report.window_end }} ({{ report.duration_seconds }}s)
+**Total events:** {{ report.total_events }}
+**Total bytes:** {{ report.total_bytes }}
+**Distinct sources × log_types:** {{ report.total_sources }}
+
+> Pricing: {{ report.pricing.currency }} · {{ report.pricing.region }} · rates as of {{ report.pricing.as_of }} (illustrative — verify against the Azure pricing page).
+
+{% if report.tier_savings_usd_per_month > 0 %}
+## 💰 Estimated savings: ${{ '%.2f' | format(report.tier_savings_usd_per_month) }}/month
+
+If every source below were re-tiered to its **recommended** tier (vs an Analytics-everywhere baseline).
+{% endif %}
+
+{% if report.anomalies %}
+## ⚠ Parser anomalies
+
+{% for flag, count in report.anomalies.items() %}
+- `{{ flag }}`: {{ count }} event{% if count != 1 %}s{% endif %}
+{% endfor %}
+{% endif %}
+
+## Volume summary
+
+{% if report.sources %}
+| Source | Log type | Events | GB/day | Signal | Tier | Cost / mo (recom.) | Cost on Analytics |
+|--------|----------|-------:|-------:|--------|------|-------------------:|------------------:|
+{% for s in report.sources %}
+| {{ s.source }} | {{ s.log_type }} | {{ s.event_count }} | {{ '%.4f' | format(s.gb_per_day_projection) }} | {{ s.signal_grade }} | {{ s.tier_recommendation }} | ${{ '%.2f' | format(s.estimated_monthly_cost.for_recommended_tier) }} | ${{ '%.2f' | format(s.estimated_monthly_cost.by_tier.analytics) }} |
+{% endfor %}
+{% else %}
+*No events observed in this period.*
+{% endif %}
+
+## Top noise sources
+
+{% if report.noise_sources %}
+{% for n in report.noise_sources %}
+- **{{ n.source }} / {{ n.log_type }}** — {{ n.event_count }} events, {{ '%.4f' | format(n.gb_per_day_projection) }} GB/day, signal: `{{ n.signal_grade }}` → tier: `{{ n.tier_recommendation }}` · save ${{ '%.2f' | format(n.estimated_monthly_cost.by_tier.analytics - n.estimated_monthly_cost.for_recommended_tier) }}/mo
+{% endfor %}
+{% else %}
+*No low- or noise-graded sources observed in this period.*
+{% endif %}
+
+## Sample messages
+
+{% for s in report.sources %}
+{% if s.sample_message %}
+**{{ s.source }} / {{ s.log_type }}:** `{{ s.sample_message }}`
+{% endif %}
+{% endfor %}

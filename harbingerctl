@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Harbinger launcher — invokes the venv-installed CLI without requiring
+# `source .venv/bin/activate` first.
+#
+# Usage examples:
+#   ./harbingerctl version
+#   ./harbingerctl run --config config/harbinger.yaml
+#   ./harbingerctl smoketest --count 200
+#
+# If the venv hasn't been created yet, run ./scripts/install.sh first.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+VENV_CLI="$SCRIPT_DIR/.venv/bin/harbinger"
+
+if [[ ! -x "$VENV_CLI" ]]; then
+    echo "Error: $VENV_CLI not found." >&2
+    echo "Run ./scripts/install.sh from the repo root to set up the venv," >&2
+    echo "or activate an existing venv manually before calling 'harbinger' directly." >&2
+    exit 1
+fi
+
+exec "$VENV_CLI" "$@"

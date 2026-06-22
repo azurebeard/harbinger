@@ -1,0 +1,62 @@
+# Harbinger — systemd unit template
+#
+# Deployment recipe:
+#
+#   # one-time setup
+#   sudo useradd --system --home /opt/harbinger --shell /usr/sbin/nologin harbinger
+#   sudo install -d -o harbinger -g harbinger /opt/harbinger
+#   sudo cp -r ./* /opt/harbinger/                       # from the repo root
+#   sudo chown -R harbinger:harbinger /opt/harbinger
+#   sudo -u harbinger bash -c 'cd /opt/harbinger && ./scripts/install.sh'
+#
+#   # install the unit
+#   sudo install -m 644 /opt/harbinger/scripts/harbinger.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now harbinger
+#
+#   # watch it run
+#   sudo journalctl -u harbinger -f
+
+[Unit]
+Description=Harbinger — Microsoft Sentinel log pre-classifier
+Documentation=https://github.com/azurebeard/harbinger
+After=network-online.target ollama.service
+Wants=network-online.target ollama.service
+
+[Service]
+Type=simple
+User=harbinger
+Group=harbinger
+WorkingDirectory=/opt/harbinger
+ExecStart=/opt/harbinger/.venv/bin/harbinger run \
+    --config /opt/harbinger/config/harbinger.yaml \
+    --heartbeat 60 \
+    --workers 1
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=15s
+
+# Output goes to the journal — `journalctl -u harbinger -f` to follow.
+StandardOutput=journal
+StandardError=journal
+
+# --- Hardening (systemd sandboxing) ---
+# Read-only everything except the data and reports directories.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+PrivateTmp=true
+PrivateDevices=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+# Harbinger's writeable surface — adjust if you point cache/db elsewhere.
+ReadWritePaths=/opt/harbinger/data /opt/harbinger/reports
+# Network: localhost listener + outbound HTTPS to the Retail Prices API.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

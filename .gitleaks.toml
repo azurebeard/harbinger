@@ -1,0 +1,32 @@
+# Harbinger gitleaks configuration.
+#
+# Allowlists the Ollama HTTP API endpoint (`localhost:11434`), which gitleaks'
+# generic-api-key rule has flagged as a probable secret on nine consecutive
+# security reviews (v0.1.0 -> v0.6.3). It is not a secret — it is the default
+# loopback address of a locally-installed model server. The string appears in:
+#
+#   - harbinger/config.py default ClassifierConfig.endpoint
+#   - harbinger/classifier.py log messages
+#   - docs/* installation guides
+#   - example configs and quickstart material
+#
+# Suppressing here avoids false-positive churn on every commit without weakening
+# real secret detection — the default ruleset (AWS keys, GitHub tokens, JWTs,
+# private keys, etc.) remains active.
+
+title = "Harbinger gitleaks config"
+
+[allowlist]
+description = "Known false positives — not secrets"
+regexes = [
+    # Ollama HTTP API endpoint (v0.6.4). Loopback by default, HTTP-only
+    # in Ollama v0.x. Surfaced in classifier defaults, docs, examples.
+    '''http://localhost:11434''',
+    '''http://127\.0\.0\.1:11434''',
+    # Microsoft Windows Event XML namespace identifier (v0.9.0). This is
+    # an opaque URN per the Windows Event XML schema — it is never
+    # fetched and never resolves to an HTTPS endpoint. Microsoft has
+    # used this exact URN since Vista (2006). Surfaces in
+    # harbinger/evtx_replay.py and the test fixtures for it.
+    '''http://schemas\.microsoft\.com/win/2004/08/events/event''',
+]
