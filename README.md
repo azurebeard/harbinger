@@ -224,6 +224,7 @@ Permanently out of scope (with rationale in [`docs/roadmap.md`](docs/roadmap.md)
 | Document | Purpose |
 |---|---|
 | [`README.md`](README.md) | You are here. |
+| [`CITATION.cff`](CITATION.cff) | Citation metadata for academic and security research. |
 | [`docs/architecture.md`](docs/architecture.md) | Full runtime architecture, trust boundaries, failure modes, non-goals. |
 | [`docs/schema.md`](docs/schema.md) | Public stability contract — JSON output, CLI, config file. |
 | [`docs/sample-profile.json`](docs/sample-profile.json) | Complete realistic example of the JSON output. |
