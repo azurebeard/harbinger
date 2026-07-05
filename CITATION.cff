@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use Harbinger in research, please cite it as below."
+type: software
+title: "Harbinger: AI-powered log pre-classifier for Microsoft Sentinel"
+abstract: "Observe-only profiler that classifies syslog events with a local Ollama model and produces a per-source tier recommendation report for Microsoft Sentinel cost optimisation."
+authors:
+  - family-names: "Beard"
+    given-names: "Ben"
+    email: "ben@azurebeard.co.uk"
+    affiliation: "AzureBeard"
+repository-code: "https://github.com/azurebeard/harbinger"
+url: "https://azurebeard.co.uk"
+license: Apache-2.0
+version: "1.0.1"
+date-released: "2026-06-22"
+keywords:
+  - microsoft-sentinel
+  - siem
+  - log-classification
+  - ollama
+  - syslog
+  - cost-optimization
